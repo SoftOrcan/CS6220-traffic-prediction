@@ -1,0 +1,145 @@
+\documentclass[11pt]{article}
+
+\title{Exam}
+\author{Nghi H.}
+\date{\today}
+\newcommand{\collaborators}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{algorithmicx, algpseudocodex}
+\usepackage{enumerate, enumitem}
+\usepackage{framed}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{soul}
+\usepackage{color}
+\usepackage{setspace}
+\usepackage{multicol}
+\usepackage[edges]{forest}
+\usepackage[margin=1.0in]{geometry}
+\usepackage[pdftex]{hyperref}
+
+\definecolor{dkgreen}{rgb}{0,0.6,0}
+\definecolor{gray}{rgb}{0.5,0.5,0.5}
+\definecolor{mauve}{rgb}{0.58,0,0.82}
+
+\lstset{frame=tb,
+  language=Java,
+  aboveskip=3mm,
+  belowskip=3mm,
+  showstringspaces=false,
+  columns=flexible,
+  basicstyle={\small\ttfamily},
+  numbers=none,
+  numberstyle=\tiny\color{gray},
+  keywordstyle=\color{blue},
+  commentstyle=\color{dkgreen},
+  stringstyle=\color{mauve},
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=3
+}
+
+\usepackage{courier} %% Sets font for listing as Courier.
+\usepackage{listings, xcolor}
+\lstset{
+tabsize = 4, %% set tab space width
+showstringspaces = false, %% prevent space marking in strings
+numbers = left, %% display line numbers on the left
+commentstyle = \color{green}, %% set comment color
+keywordstyle = \color{blue}, %% set keyword color
+stringstyle = \color{red}, %% set string color
+rulecolor = \color{black}, %% set frame color to avoid being affected by text color
+basicstyle = \small \ttfamily , %% set listing font and size
+breaklines = true, %% enable line breaking
+numberstyle = \tiny,
+}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{pystyle}{
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{language=python}
+\lstset{style=pystyle}
+
+\graphicspath{{./images/}}
+
+% cs macros
+\newcommand{\Break}{\State \(\mathbf{break}\)}
+
+% math macros
+\DeclarePairedDelimiter{\ceil}{\lceil}{\rceil}
+\DeclarePairedDelimiter{\floor}{\lfloor}{\rfloor}
+
+% enclosure macros
+\DeclarePairedDelimiter{\paren}{(}{)}
+\DeclarePairedDelimiter{\bracket}{\left\{}{\right\}}
+\DeclarePairedDelimiter{\<>}{\left\langle}{\right\rangle}
+
+% probability macros
+\newcommand{\ex}[2]{{\ifx&#1& \mathbb{E} \else \underset{#1}{\mathbb{E}} \fi [#2]}}
+\newcommand{\pr}[2]{{\ifx&#1& \mathbb{P} \else \underset{#1}{\mathbb{P}} \fi \left[#2\right]}}
+\newcommand{\var}[2]{{\ifx&#1& \mathrm{Var} \else \underset{#1}{\mathrm{Var}} \fi \left[#2\right]}}
+
+% theorem macros
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{fact}[thm]{Fact}
+\newtheorem{clm}[thm]{Claim}
+\newtheorem{rem}[thm]{Remark}
+\newtheorem{coro}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition} 
+\newtheorem{conj}[thm]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{defn}[thm]{Definition}
+
+\newcounter{prob}
+\newenvironment{prob}[2]
+  {\refstepcounter{prob}
+   \par\noindent\begin{Large}\textbf{\theprob\ #1}\hfill\textbf{#2}\end{Large}\par}
+  {\par\smallskip}
+
+\newenvironment{sol}
+  {\noindent\textbf{Solution.}\par}
+  {\bigskip}
+\setlength\parindent{0pt}
+
+\setstretch{1.10} % Spacing between lines
+
+\begin{document}
+\maketitle
+
+% --------------------------
+% ------- Problem 1 --------
+% --------------------------
+\begin{prob}{Foundations}{}
+
+\end{prob}
+\begin{sol}
+
+\end{sol}
+
+\end{document}
