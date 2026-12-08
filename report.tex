@@ -216,18 +216,18 @@ Each record describes one instance of a crash. The attributes fall into a few gr
 
 The above records illustrate a few of the ways the data is messy: 
 \begin{itemize}
-  \item In the ``Weather'' column, one field can contain two conditions, such as ``Clear/Clear'' or ``Cloudy/Rain'', which makes it difficult to categorize the weather condition.
-  \item Columns, such as ``VEHC\_CONFIG\_CL'', contain long text strings that are difficult to parse and analyze. In addition, the number of vehicles involved in a crash do not match the number of vehicle descriptions in the ``VEHC\_CONFIG\_CL'' column.
-  \item Each data record has missing information. For example, the last record in the table has a missing value for the ``MAX\_INJR\_SVRTY\_CL'' column, which is the target variable we want to predict.
+  \item In the ``Weather'' column, one record can contain two conditions, such as \texttt{Clear/Clear} or \texttt{Cloudy/Rain}, which makes it difficult to categorize the weather condition.
+  \item Columns, such as \texttt{VEHC\_CONFIG\_CL}, contain long text strings that are difficult to parse and analyze. In addition, the number of vehicles involved in a crash do not match the number of vehicle descriptions in the \texttt{VEHC\_CONFIG\_CL} column.
+  \item Each data record has missing information. For example, the last record in the table has a missing value for the \texttt{MAX\_INJR\_SVRTY\_CL} column, which is the target variable we want to predict.
 \end{itemize}
 
 In addition, there are attributes with impossible values. For example, the speed limits in Massachusetts are between 20 and 65 mph, but the dataset contains a few records with speed limits under or above the limits, along with negative speed limits. Some columns also leak the outcome; for example, injury counts and crash status are attributes which may suggest the severity of the crash. 
 
 After cleaning the data, we have 626,467 data records with usable severity information. We group them into three severity classes: Severe (K and A), Moderate (B and C), and Minor (O). The distribution of the severity classes is shown below: 
 \begin{itemize}
-  \item Severe: 2.21\% (13844 records)
-  \item Moderate: 22.36\% (140049 records)
-  \item Minor: 75.43\% (472574 records)
+  \item Severe: 2.21\% (13,844 records)
+  \item Moderate: 22.36\% (140,049 records)
+  \item Minor: 75.43\% (472,574 records)
 \end{itemize}
 As illustrated, the severity classes are highly imabalanced. We split by year, with the training data from 2021 to 2023, the validation data during 2024, and the testing data during 2025, to evaluate our models and predict future crashes.
 \end{sol}
