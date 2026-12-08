@@ -138,22 +138,98 @@ State all members of the team.
 Also include a link to your Github Classroom repository for the project.
 \end{prob}
 \begin{sol}
+  \begin{itemize}
+    \item Members: Nghi Hua and Abhishek Sewar
+    \item Github Link: \url{https://github.com/SoftOrcan/CS6220-traffic-prediction}
+  \end{itemize}
 \end{sol}
 
 \begin{prob}{Project Overview}{}
 Start with a summary of your project topic and analysis goals. This should be a single short paragraph.
 
-Then present a preview of the highlights of your project results or achievements, again just one or maybe two short paragraphs.
+Then, present a preview of the highlights of your project results or achievements, again just one or maybe two short paragraphs.
 
 Think of the overview as follows: You are applying for a job and your future employer is only reading this section. How can you tell them in about half a page why they should be interested in you and your project? How can you get them interested to keep reading? (Be confident in your work, but do not oversell it!)
 \end{prob}
 \begin{sol}
+\textbf{Summary:} 
 \end{sol}
 
 \begin{prob}{Input Data}{}
 Describe the data you are working with. Include a few data records, if feasible. (Do not include binary data or lines that are too long.)
 \end{prob}
 \begin{sol}
+We use Massachusetts Department of Transportation (MassDOT) crash dataset, which was built from state and local police crash reports collected by the Registry of Motor Vehicles (RMV). The dataset covers every town in Massachusetts, and each year is released as a separate dataset in multiple formats, including CSV format. We use the 2021 to 2025 datasets, which contain a total of 661,353 crash records with 118 attributes shared across the years. It is worthwhile to note that the 2023 to 2025 datasets are still marked as ``Open'', so MassDOT may still update them.
+
+Each record describes one instance of a crash. The attributes fall into a few groups:
+\begin{itemize}
+  \item When and where (e.g. date and time, town, street, latitude/longitude)
+  \item Conditions (e.g. lighting, weather, road surface, junction type, and traffic control device)
+  \item Roadway characteristics (e.g. speed limit, lanes, median type, road class, and average daily traffic (AADT))
+  \item People and vehicles involved (e.g. number of vehicles, vehicle types, youngest and oldest driver age, and pedestrians or cyclists involved)
+  \item Outcome (e.g. the most severe injury in the crash (\texttt{MAX\_INJR\_SVRTY\_CL}), coded on the KABCO scale, where:
+  \begin{itemize}
+    \item K = fatal
+    \item A = suspected serious
+    \item B = suspected minor
+    \item C = possible
+    \item O = no apparent injury)
+  \end{itemize}
+\end{itemize}
+
+  The table below shows a few crash records as an example:
+
+  \begin{table}[ht]
+  \centering
+  \scriptsize
+  \resizebox{\textwidth}{!}{
+  \begin{tabular}{llllllllll}
+  \toprule
+  \texttt{CRASH\_NUMB} &
+  \texttt{CRASH\_DATETIME} &
+  \texttt{TOWN} &
+  \texttt{LIGHT} &
+  \texttt{WEATHER} &
+  \texttt{SURFACE} &
+  \texttt{SPEED\_LIMIT} &
+  \texttt{JUNCTION} &
+  \texttt{VEHC\_CONFIG\_CL} &
+  \texttt{MAX\_INJR\_SVRTY\_CL} \\
+  \midrule
+  5196046 & 2023/01/01 13:18 & CHELMSFORD & Daylight & Clear & Dry & 65 & Not at junction &
+  V1:(Light truck\ldots) / V2:(Light truck\ldots) & Fatal injury (K) \\
+  5197601 & 2023/01/01 11:15 & MIDDLEBOROUGH & Daylight & Clear & Dry & 35 & T-intersection &
+  V1:(Motorcycle) / V2:(Passenger car) & Suspected Serious Injury (A) \\
+  5196037 & 2023/01/01 00:23 & BROCKTON & Dark - lighted roadway & Cloudy & Wet & 30 & Not at junction &
+  V1:(Passenger car) / \ldots / V4:(Passenger car) & Suspected Minor Injury (B) \\
+  5196030 & 2023/01/02 19:47 & READING & Dark - lighted roadway & Clear/Clear & Dry & 35 & Not at junction &
+  V1:(Passenger car) / V2:(Light truck\ldots) & Possible Injury (C) \\
+  5195046 & 2023/01/01 01:15 & DEDHAM & Dark - lighted roadway & Rain/Cloudy & Wet & 35 & Not at junction &
+  V1:(Passenger car) / V2:(Passenger car) / V3:(Light truck\ldots) & No Apparent Injury (O) \\
+  5196029 & 2023/01/02 13:51 & WAKEFIELD & Dark - lighted roadway & Cloudy/Rain & Wet & 25 & Not at junction &
+  V2:(Passenger car) & Not reported \\
+  \bottomrule
+  \end{tabular}
+  }
+  \caption{Example of records from the 2023 crash dataset}
+  \end{table}
+
+The above records illustrate a few of the ways the data is messy: 
+\begin{itemize}
+  \item In the ``Weather'' column, one field can contain two conditions, such as ``Clear/Clear'' or ``Cloudy/Rain'', which makes it difficult to categorize the weather condition.
+  \item Columns, such as ``VEHC\_CONFIG\_CL'', contain long text strings that are difficult to parse and analyze. In addition, the number of vehicles involved in a crash do not match the number of vehicle descriptions in the ``VEHC\_CONFIG\_CL'' column.
+  \item Each data record has missing information. For example, the last record in the table has a missing value for the ``MAX\_INJR\_SVRTY\_CL'' column, which is the target variable we want to predict.
+\end{itemize}
+
+In addition, there are attributes with impossible values. For example, the speed limits in Massachusetts are between 20 and 65 mph, but the dataset contains a few records with speed limits under or above the limits, along with negative speed limits. Some columns also leak the outcome; for example, injury counts and crash status are attributes which may suggest the severity of the crash. 
+
+After cleaning the data, we have 626,467 data records with usable severity information. We group them into three severity classes: Severe (K and A), Moderate (B and C), and Minor (O). The distribution of the severity classes is shown below: 
+\begin{itemize}
+  \item Severe: 2.21\% (13844 records)
+  \item Moderate: 22.36\% (140049 records)
+  \item Minor: 75.43\% (472574 records)
+\end{itemize}
+As illustrated, the severity classes are highly imabalanced. We split by year, with the training data from 2021 to 2023, the validation data during 2024, and the testing data during 2025, to evaluate our models and predict future crashes.
 \end{sol}
 
 \begin{prob}{Problem}{}
