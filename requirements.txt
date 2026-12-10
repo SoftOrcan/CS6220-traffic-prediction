@@ -1,0 +1,11 @@
+ipykernel
+matplotlib
+mlxtend
+nbconvert
+notebook=
+numpy
+pandas
+pyarrow
+requests
+scikit-learn=
+xgboost
