@@ -236,44 +236,62 @@ As illustrated, the severity classes are highly imabalanced. We split by year, w
 Briefly explain the problem you solved, e.g., ``predict label...'' or ``find clusters of ... to understand ...'' or ``find association rules like ...''.
 \end{prob}
 \begin{sol}
+\textbf{Logistic regression}
+
+We predicted the severity of crash injuries from crash details, like speed limit, weather, and time of day. Injuries are split into three categories, Minor, Moderate, and Severe. The goal was to serve as a baseline to see how much a more complex model like XGBoost would improve.
+
+\textbf{XGBoost}
+
+TODO
+
+\textbf{Association rules (FP-Growth)}
+
+For association rules, we were looking for rules of the form ``conditions $\rightarrow$ Severe''. The goal was to identify the combinations of crash conditions linked with more fatal injuries. For example, the rule ``ROAD\_CLASS=Minor Arterial + TIME=Night 0-5 + WEEKEND $\rightarrow$ Severe'' holds for 5.6\% (its confidence) of the crashes it matches. This is about 2.4 times (its lift) the overall Severe rate. We mined rules twice with the following conditions:
   \begin{itemize}
-    \item Logistic regression: We predicted the severity of crash injuries from crash details, like speed limit, weather, and time of day. Injuries are split into three categories, Minor, Moderate, and Severe. The goal was to serve as a baseline to see how much a more complex model like XGBoost would improve.
-    \item XGBoost: 
-    \item Association rules (FP-growth): For association rules, we were looking for rules of the form ``conditions $\rightarrow$ Severe''. The goal was to identify the combinations of crash conditions linked with more fatal injuries. For example, the rule ``ROAD\_CLASS=Minor Arterial + TIME=Night 0-5 + WEEKEND $\rightarrow$ Severe'' holds for 5.6\% (its confidence) of the crashes it matches. This is about 2.4 times (its lift) the overall Severe rate. We mined rules twice with the following conditions:
-    \begin{itemize}
-      \item Conditions, such as lighting, weather, road surface, speed limit, time of day, etc., only.
-      \item With Crash factors, such as vehicle type, driver cause, pedestrian involved, etc., alongside the conditions.
-    \end{itemize}
-    We evaluated rules by support, confidence and lift, and kept a combined rule only if its lift was higher than each of the lift of its subparts.
+    \item Conditions, such as lighting, weather, road surface, speed limit, time of day, etc., only.
+    \item With Crash factors, such as vehicle type, driver cause, pedestrian involved, etc., alongside the conditions.
   \end{itemize}
+We evaluated rules by support, confidence and lift, and kept a combined rule only if its lift was higher than each of the lift of its subparts.
 \end{sol}
 
 \begin{prob}{Evidence of Success}{}
 For each problem solved, make a concise but strong case for your solution by reporting the most important outcomes in terms of success measures. For example, for a classification problem select the appropriate quality measure (e.g., accuracy, AUC, or prediction/recall etc.), briefly state why you picked it, and report the numbers achieved by your approach. Typically you also want to include at least 1 result demonstrating how you tuned the hyper-parameters of your approach.
 \end{prob}
 \begin{sol}
-  \begin{itemize}
-    \item Logistic regression: Since there are so many Minor crashes, accuracy is misleading. Instead, we use macro F1, which treats all three categories equally. Compared to the model that always predicts a minor crash, accuracy decreased from 0.76 to 0.61, but macro F1 increased from 0.29 to 0.43. Severe crashes had a recall of 0.66 and precision of 0.11, and moderate crashes had a recall of 0.41, with precision 0.32.
-    \item XGBoost: 
-    \item Association rules (FP-growth): We evaluated each rule by its support, confidence and lift, with lift as the main measure. Only about 2.3\% of crashes from 2021-2023 are severe, so a strong rule may have low confidence. Lift divides a rule's confidence by 2.3\%, so it shows how many times more likely a severe injury is when the conditions hold. To minimize coincidences from small groups, each rule had to cover at least 2\% of severe crashes (via ``min\_support'') and at least 200 crashes overall. 
+\textbf{Logistic regression}
+
+Since there are so many Minor crashes, accuracy is misleading. Instead, we use macro F1, which treats all three categories equally. Compared to the model that always predicts a minor crash, accuracy decreased from 0.76 to 0.61, but macro F1 increased from 0.29 to 0.43. Severe crashes had a recall of 0.66 and precision of 0.11, and moderate crashes had a recall of 0.41, with precision 0.32.
+
+\textbf{XGBoost}
+
+TODO
+
+\textbf{Association rules (FP-Growth)}
+
+We evaluated each rule by its support, confidence and lift, with lift as the main measure. Only about 2.3\% of crashes from 2021-2023 are severe, so a strong rule may have low confidence. Lift divides a rule's confidence by 2.3\%, so it shows how many times more likely a severe injury is when the conditions hold. To minimize coincidences from small groups, each rule had to cover at least 2\% of severe crashes (via ``min\_support'') and at least 200 crashes overall. 
     
-    With crash factors included, the top 10 rules had lifts from 11.7 to 18.1. The strongest rule was \texttt{CAUSE\_RECKLESS + VEH\_MOTORCYCLE	$\rightarrow$ Severe}, which matched 543 crashes, and 225 of them (41.4\%, which is the confidence) were Severe. Its lift of 18.1 is double that of its best part (~9.0), so the combination adds real information. With conditions only, the rule \texttt{ROAD\_CLASS=Minor Arterial + TIME=Night\ 0-5 + WEEKEND $\rightarrow$ Severe} had a confidence of 5.6\% and a lift of 2.4. 
+With crash factors included, the top 10 rules had lifts from 11.7 to 18.1. The strongest rule was \texttt{CAUSE\_RECKLESS + VEH\_MOTORCYCLE	$\rightarrow$ Severe}, which matched 543 crashes, and 225 of them (41.4\%, which is the confidence) were Severe. Its lift of 18.1 is double that of its best part (~9.0), so the combination adds real information. With conditions only, the rule \texttt{ROAD\_CLASS=Minor Arterial + TIME=Night\ 0-5 + WEEKEND $\rightarrow$ Severe} had a confidence of 5.6\% and a lift of 2.4. 
 
-    We mined the rules from 2021-2023 and re-checked them on 2024 and 2025. With crash factors, the top 10 lifts ranged from 12.1 to 17.5 in 2024 and 10.8 to 21.3 in 2025. The \texttt{CAUSE\_RECKLESS + VEH\_MOTORCYCLE	$\rightarrow$ Severe} rule went from 18.1 in training to 17.5 and 21.3. With conditions only, all top 10 rules stayed above the 1.5 minimum (1.7-2.8 in 2024, 1.5-2.5 in 2025). This means the rules carry over the training years.
+We mined the rules from 2021-2023 and re-checked them on 2024 and 2025. With crash factors, the top 10 lifts ranged from 12.1 to 17.5 in 2024 and 10.8 to 21.3 in 2025. The \texttt{CAUSE\_RECKLESS + VEH\_MOTORCYCLE	$\rightarrow$ Severe} rule went from 18.1 in training to 17.5 and 21.3. With conditions only, all top 10 rules stayed above the 1.5 minimum (1.7-2.8 in 2024, 1.5-2.5 in 2025). This means the rules carry over the training years.
 
-    We reran the conditions-only mining with other values for our two chosen thresholds. A minimum of 100 or 500 crashes left the top 10 unchanged. The ``beat its parts" factor mattered more. Such that, at 1.0, the list filled with near-copies of ``minor arterial + night" that raised lift by only 3-7\%; and at 1.2, only 3 of the 10 rules remained, and one replacement had a lift of 0.99 in 2025. Our setting of 1.1 removes near-copies while keeping rules that add real information.
-  \end{itemize}
+We reran the conditions-only mining with other values for our two chosen thresholds. A minimum of 100 or 500 crashes left the top 10 unchanged. The ``beat its parts" factor mattered more. Such that, at 1.0, the list filled with near-copies of ``minor arterial + night" that raised lift by only 3-7\%; and at 1.2, only 3 of the 10 rules remained, and one replacement had a lift of 0.99 in 2025. Our setting of 1.1 removes near-copies while keeping rules that add real information.
 \end{sol}
 
 \begin{prob}{Evidence of Meaningfulness}{}
 Briefly explain how you checked that the results you obtained are good and meaningful. Focus only on the most important result(s). Then show evidence to make your case, e.g., by explaining how you selected individual records and what your inspection of those records reveals about the quality of your solution.
 \end{prob}
 \begin{sol}
-  \begin{itemize}
-    \item Logistic regression: We checked our model's performance on the validation set and grouped by its predictions. While predictions were not very precise, if the model predicted a severe crash, the injury was moderate or severe with a rate of 0.55. Crashes predicted as moderate were moderate or severe with a rate of 0.34. Even though it wasn't able to predict the severity very well, the model was still able to predict whether there was an injury or not relatively well. It also does well to differentiate severe and minor crashes, predicting severe crashes as minor only wrong 12\% of the time. Since the model was trained on crashes from 2021-2023 and validated on crashes in 2024, this shows that the patterns it learned carry over to a later year.
-    \item XGBoost: 
-    \item Association rules (FP-growth): We followed the plan in our proposal and compared related rules to check that each added conditions adds information. Our strongest rules build up upon each other; such that, pedestrian involvement alone has a lift of 9.1, and adding \texttt{TIME=Evening 19-23} raises it to 12.6 and adding ``not at junction'' raises it to 15.0. Similarly, a motorcycle alone has a lift of 9.0, which doubles to 18.1 when the driver was also reckless. For conditions only, ``night (0-5)" by itself has a lift of 1.7, minor arterial roads at night raise it to 2.1, and adding the weekend raises it to 2.4. We also read through the top rules to check that they make sense and oftenly, they fall into a few themes, such as pedestrians after dark, motorcycles, and late weekend nights on arterial roads. These match well-known, intuitive risk factors for severe crashes. Finally, because the rules were mined only from 2021-2023 and its high lifts persist through 2024 and 2025, they reflect patterns that carry over the training years.
-  \end{itemize}
+\textbf{Logistic regression}
+
+We checked our model's performance on the validation set and grouped by its predictions. While predictions were not very precise, if the model predicted a severe crash, the injury was moderate or severe with a rate of 0.55. Crashes predicted as moderate were moderate or severe with a rate of 0.34. Even though it wasn't able to predict the severity very well, the model was still able to predict whether there was an injury or not relatively well. It also does well to differentiate severe and minor crashes, predicting severe crashes as minor only wrong 12\% of the time. Since the model was trained on crashes from 2021-2023 and validated on crashes in 2024, this shows that the patterns it learned carry over to a later year.
+
+\textbf{XGBoost}
+
+TODO
+
+\textbf{Association rules (FP-Growth)}
+
+We followed the plan in our proposal and compared related rules to check that each added conditions adds information. Our strongest rules build up upon each other; such that, pedestrian involvement alone has a lift of 9.1, and adding \texttt{TIME=Evening 19-23} raises it to 12.6 and adding ``not at junction'' raises it to 15.0. Similarly, a motorcycle alone has a lift of 9.0, which doubles to 18.1 when the driver was also reckless. For conditions only, ``night (0-5)" by itself has a lift of 1.7, minor arterial roads at night raise it to 2.1, and adding the weekend raises it to 2.4. We also read through the top rules to check that they make sense and oftenly, they fall into a few themes, such as pedestrians after dark, motorcycles, and late weekend nights on arterial roads. These match well-known, intuitive risk factors for severe crashes. Finally, because the rules were mined only from 2021-2023 and its high lifts persist through 2024 and 2025, they reflect patterns that carry over the training years.
 \end{sol}
 
 \begin{prob}{Conclusions}{}
