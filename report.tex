@@ -237,7 +237,7 @@ Briefly explain the problem you solved, e.g., ``predict label...'' or ``find clu
 \end{prob}
 \begin{sol}
   \begin{itemize}
-    \item Logistic regression: 
+    \item Logistic regression: We predicted the severity of crash injuries from crash details, like speed limit, weather, and time of day. Injuries are split into three categories, Minor, Moderate, and Severe. The goal was to serve as a baseline to see how much a more complex model like XGBoost would improve.
     \item XGBoost: 
     \item Association rules (FP-growth): For association rules, we were looking for rules of the form ``conditions $\rightarrow$ Severe''. The goal was to identify the combinations of crash conditions linked with more fatal injuries. For example, 
   \end{itemize}
@@ -248,7 +248,7 @@ For each problem solved, make a concise but strong case for your solution by rep
 \end{prob}
 \begin{sol}
   \begin{itemize}
-    \item Logistic regression: 
+    \item Logistic regression: Since there are so many Minor crashes, accuracy is misleading. Instead, we use macro F1, which treats all three categories equally. Compared to the model that always predicts a minor crash, accuracy decreased from 0.76 to 0.61, but macro F1 increased from 0.29 to 0.43. Severe crashes had a recall of 0.66 and precision of 0.11, and moderate crashes had a recall of 0.41, with precision 0.32.
     \item XGBoost: 
     \item Association rules (FP-growth):
   \end{itemize}
@@ -259,7 +259,7 @@ Briefly explain how you checked that the results you obtained are good and meani
 \end{prob}
 \begin{sol}
   \begin{itemize}
-    \item Logistic regression: 
+    \item Logistic regression: We checked our model's performance on the validation set and grouped by its predictions. While predictions were not very precise, if the model predicted a severe crash, the injury was moderate or severe with a rate of 0.55. Crashes predicted as moderate were moderate or severe with a rate of 0.34. Even though it wasn't able to predict the severity very well, the model was still able to predict whether there was an injury or not relatively well. It also does well to differentiate severe and minor crashes, predicting severe crashes as minor only wrong twelve percent of the time. Since the model was trained on crashes from 2021-2023 and validated on crashes in 2024, this shows that the patterns it learned carry over to a later year.
     \item XGBoost: 
     \item Association rules (FP-growth):
   \end{itemize}
