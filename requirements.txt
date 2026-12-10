@@ -2,10 +2,10 @@ ipykernel
 matplotlib
 mlxtend
 nbconvert
-notebook=
+notebook
 numpy
 pandas
 pyarrow
 requests
-scikit-learn=
+scikit-learn
 xgboost
