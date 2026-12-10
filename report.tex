@@ -133,15 +133,12 @@ numberstyle = \tiny,
 \maketitle
 
 \begin{prob}{Team Members and Github Link}{}
-State all members of the team.
-
-Also include a link to your Github Classroom repository for the project.
+State all members of the team. Also, include a link to your Github Classroom repository for the project.
 \end{prob}
 \begin{sol}
-  \begin{itemize}
-    \item Members: Nghi Hua and Abhishek Sewar
-    \item Github Link: \url{https://github.com/SoftOrcan/CS6220-traffic-prediction}
-  \end{itemize}
+\textbf{Members.} Nghi Hua and Abhishek Sewar
+
+\textbf{Github Link.} \url{https://github.com/SoftOrcan/CS6220-traffic-prediction}
 \end{sol}
 
 \begin{prob}{Project Overview}{}
@@ -152,7 +149,9 @@ Then, present a preview of the highlights of your project results or achievement
 Think of the overview as follows: You are applying for a job and your future employer is only reading this section. How can you tell them in about half a page why they should be interested in you and your project? How can you get them interested to keep reading? (Be confident in your work, but do not oversell it!)
 \end{prob}
 \begin{sol}
-\textbf{Summary:} 
+\textbf{Summary.} We analyzed Massachusetts traffic crashes from 2021 to 2025 (626,467 data records) from MassDOT police reports to understand the conditions that make a crash severe. Our primary goal was to predict each crash's injury level, Minor, Moderate or Severe, from conditions known at the time of the crash, such as lighting, weather, road type, speed limit, time of day and the vehicles and people involved. The hard part is that only 2.2\% of crashes are Severe (fatal or serious injury), so we evaluated models by macro F1 and Severe recall instead of accuracy. In addition to prediction, we used FP-Growth to find readable rules of the form "[conditions] $\rightarrow$ Severe". To test how well each method generalizes across time, we trained on 2021-2023, validated on 2024 and tested on 2025.
+
+\textbf{Highlights.} TODO
 \end{sol}
 
 \begin{prob}{Input Data}{}
@@ -221,7 +220,7 @@ The above records illustrate a few of the ways the data is messy:
   \item Each data record has missing information. For example, the last record in the table has a missing value for the \texttt{MAX\_INJR\_SVRTY\_CL} column, which is the target variable we want to predict.
 \end{itemize}
 
-In addition, there are attributes with impossible values. For example, the speed limits in Massachusetts are between 20 and 65 mph, but the dataset contains a few records with speed limits under or above the limits, along with negative speed limits. Some columns also leak the outcome; for example, injury counts and crash status are attributes which may suggest the severity of the crash. 
+In addition, there are attributes with impossible values. For example, the speed limits in Massachusetts are multiples of 5, up to 65 mph, but the dataset contains a few records with speed limits under or above the limits, along with negative speed limits. Some columns also leak the outcome; for example, injury counts and crash status are attributes which may suggest the severity of the crash. 
 
 After cleaning the data, we have 626,467 data records with usable severity information. We group them into three severity classes: Severe (K and A), Moderate (B and C), and Minor (O). The distribution of the severity classes is shown below: 
 \begin{itemize}
@@ -229,46 +228,38 @@ After cleaning the data, we have 626,467 data records with usable severity infor
   \item Moderate: 22.36\% (140,049 records)
   \item Minor: 75.43\% (472,574 records)
 \end{itemize}
-As illustrated, the severity classes are highly imabalanced. We split by year, with the training data from 2021 to 2023, the validation data during 2024, and the testing data during 2025, to evaluate our models and predict future crashes.
+As illustrated, the severity classes are highly imbalanced. We split by year, with the training data from 2021 to 2023, the validation data during 2024, and the testing data during 2025, to evaluate our models and predict future crashes.
 \end{sol}
 
 \begin{prob}{Problem}{}
 Briefly explain the problem you solved, e.g., ``predict label...'' or ``find clusters of ... to understand ...'' or ``find association rules like ...''.
 \end{prob}
 \begin{sol}
-\textbf{Logistic regression}
+\textbf{Logistic regression.} We predicted the severity of crash injuries from crash details, like speed limit, weather, and time of day. Injuries are split into three categories, Minor, Moderate, and Severe. The goal was to serve as a baseline to see how much a more complex model like XGBoost would improve.
 
-We predicted the severity of crash injuries from crash details, like speed limit, weather, and time of day. Injuries are split into three categories, Minor, Moderate, and Severe. The goal was to serve as a baseline to see how much a more complex model like XGBoost would improve.
+\textbf{XGBoost.} TODO
 
-\textbf{XGBoost}
+\textbf{DBSCAN.} TODO
 
-TODO
-
-\textbf{Association rules (FP-Growth)}
-
-For association rules, we were looking for rules of the form ``conditions $\rightarrow$ Severe''. The goal was to identify the combinations of crash conditions linked with more fatal injuries. For example, the rule ``ROAD\_CLASS=Minor Arterial + TIME=Night 0-5 + WEEKEND $\rightarrow$ Severe'' holds for 5.6\% (its confidence) of the crashes it matches. This is about 2.4 times (its lift) the overall Severe rate. We mined rules twice with the following conditions:
+\textbf{Association rules (FP-Growth).} For association rules, we were looking for rules of the form ``conditions $\rightarrow$ Severe''. The goal was to identify the combinations of crash conditions linked with more fatal or serious injuries. For example, the rule ``ROAD\_CLASS=Minor Arterial + TIME=Night 0-5 + WEEKEND $\rightarrow$ Severe'' holds for 5.6\% (its confidence) of the crashes it matches. This is about 2.4 times (its lift) the overall Severe rate. We mined rules twice with the following conditions:
   \begin{itemize}
     \item Conditions, such as lighting, weather, road surface, speed limit, time of day, etc., only.
     \item With Crash factors, such as vehicle type, driver cause, pedestrian involved, etc., alongside the conditions.
   \end{itemize}
-We evaluated rules by support, confidence and lift, and kept a combined rule only if its lift was higher than each of the lift of its subparts.
+We evaluated rules by support, confidence and lift, and kept a combined rule only if its lift was more than 10\% higher than that of its best subpart.
 \end{sol}
 
 \begin{prob}{Evidence of Success}{}
 For each problem solved, make a concise but strong case for your solution by reporting the most important outcomes in terms of success measures. For example, for a classification problem select the appropriate quality measure (e.g., accuracy, AUC, or prediction/recall etc.), briefly state why you picked it, and report the numbers achieved by your approach. Typically you also want to include at least 1 result demonstrating how you tuned the hyper-parameters of your approach.
 \end{prob}
 \begin{sol}
-\textbf{Logistic regression}
+\textbf{Logistic regression.} Since there are so many Minor crashes, accuracy is misleading. Instead, we use macro F1, which treats all three categories equally. Compared to the model that always predicts a minor crash, accuracy decreased from 0.76 to 0.61, but macro F1 increased from 0.29 to 0.43. Severe crashes had a recall of 0.66 and precision of 0.11, and moderate crashes had a recall of 0.41, with precision 0.32.
 
-Since there are so many Minor crashes, accuracy is misleading. Instead, we use macro F1, which treats all three categories equally. Compared to the model that always predicts a minor crash, accuracy decreased from 0.76 to 0.61, but macro F1 increased from 0.29 to 0.43. Severe crashes had a recall of 0.66 and precision of 0.11, and moderate crashes had a recall of 0.41, with precision 0.32.
+\textbf{XGBoost.} TODO
 
-\textbf{XGBoost}
+\textbf{DBSCAN.} TODO
 
-TODO
-
-\textbf{Association rules (FP-Growth)}
-
-We evaluated each rule by its support, confidence and lift, with lift as the main measure. Only about 2.3\% of crashes from 2021-2023 are severe, so a strong rule may have low confidence. Lift divides a rule's confidence by 2.3\%, so it shows how many times more likely a severe injury is when the conditions hold. To minimize coincidences from small groups, each rule had to cover at least 2\% of severe crashes (via ``min\_support'') and at least 200 crashes overall. 
+\textbf{Association rules (FP-Growth).} We evaluated each rule by its support, confidence and lift, with lift as the main measure. Only about 2.3\% of crashes from 2021-2023 are severe, so a strong rule may have low confidence. Lift divides a rule's confidence by 2.3\%, so it shows how many times more likely a severe injury is when the conditions hold. To minimize coincidences from small groups, each rule had to cover at least 2\% of severe crashes (via ``min\_support'') and at least 200 crashes overall. 
     
 With crash factors included, the top 10 rules had lifts from 11.7 to 18.1. The strongest rule was \texttt{CAUSE\_RECKLESS + VEH\_MOTORCYCLE	$\rightarrow$ Severe}, which matched 543 crashes, and 225 of them (41.4\%, which is the confidence) were Severe. Its lift of 18.1 is double that of its best part (~9.0), so the combination adds real information. With conditions only, the rule \texttt{ROAD\_CLASS=Minor Arterial + TIME=Night\ 0-5 + WEEKEND $\rightarrow$ Severe} had a confidence of 5.6\% and a lift of 2.4. 
 
@@ -281,17 +272,13 @@ We reran the conditions-only mining with other values for our two chosen thresho
 Briefly explain how you checked that the results you obtained are good and meaningful. Focus only on the most important result(s). Then show evidence to make your case, e.g., by explaining how you selected individual records and what your inspection of those records reveals about the quality of your solution.
 \end{prob}
 \begin{sol}
-\textbf{Logistic regression}
+\textbf{Logistic regression.} We checked our model's performance on the validation set and grouped by its predictions. While predictions were not very precise, if the model predicted a severe crash, the injury was moderate or severe with a rate of 0.55. Crashes predicted as moderate were moderate or severe with a rate of 0.34. Even though it wasn't able to predict the severity very well, the model was still able to predict whether there was an injury or not relatively well. It also does well to differentiate severe and minor crashes, predicting severe crashes as minor only wrong 12\% of the time. Since the model was trained on crashes from 2021-2023 and validated on crashes in 2024, this shows that the patterns it learned carry over to a later year.
 
-We checked our model's performance on the validation set and grouped by its predictions. While predictions were not very precise, if the model predicted a severe crash, the injury was moderate or severe with a rate of 0.55. Crashes predicted as moderate were moderate or severe with a rate of 0.34. Even though it wasn't able to predict the severity very well, the model was still able to predict whether there was an injury or not relatively well. It also does well to differentiate severe and minor crashes, predicting severe crashes as minor only wrong 12\% of the time. Since the model was trained on crashes from 2021-2023 and validated on crashes in 2024, this shows that the patterns it learned carry over to a later year.
+\textbf{XGBoost.} TODO
 
-\textbf{XGBoost}
+\textbf{DBSCAN.} TODO
 
-TODO
-
-\textbf{Association rules (FP-Growth)}
-
-We followed the plan in our proposal and compared related rules to check that each added conditions adds information. Our strongest rules build up upon each other; such that, pedestrian involvement alone has a lift of 9.1, and adding \texttt{TIME=Evening 19-23} raises it to 12.6 and adding ``not at junction'' raises it to 15.0. Similarly, a motorcycle alone has a lift of 9.0, which doubles to 18.1 when the driver was also reckless. For conditions only, ``night (0-5)" by itself has a lift of 1.7, minor arterial roads at night raise it to 2.1, and adding the weekend raises it to 2.4. We also read through the top rules to check that they make sense and oftenly, they fall into a few themes, such as pedestrians after dark, motorcycles, and late weekend nights on arterial roads. These match well-known, intuitive risk factors for severe crashes. Finally, because the rules were mined only from 2021-2023 and its high lifts persist through 2024 and 2025, they reflect patterns that carry over the training years.
+\textbf{Association rules (FP-Growth).} We followed the plan in our proposal and compared related rules to check that each added conditions adds information. Our strongest rules build up upon each other; such that, pedestrian involvement alone has a lift of 9.1, and adding \texttt{TIME=Evening 19-23} raises it to 12.6 and adding ``not at junction'' raises it to 15.0. Similarly, a motorcycle alone has a lift of 9.0, which doubles to 18.1 when the driver was also reckless. For conditions only, ``night (0-5)" by itself has a lift of 1.7, minor arterial roads at night raise it to 2.1, and adding the weekend raises it to 2.4. We also read through the top rules to check that they make sense and oftenly, they fall into a few themes, such as pedestrians after dark, motorcycles, and late weekend nights on arterial roads. These match well-known, intuitive risk factors for severe crashes. Finally, because the rules were mined only from 2021-2023 and its high lifts persist through 2024 and 2025, they reflect patterns that carry over the training years.
 \end{sol}
 
 \begin{prob}{Conclusions}{}
