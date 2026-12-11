@@ -149,9 +149,10 @@ Then, present a preview of the highlights of your project results or achievement
 Think of the overview as follows: You are applying for a job and your future employer is only reading this section. How can you tell them in about half a page why they should be interested in you and your project? How can you get them interested to keep reading? (Be confident in your work, but do not oversell it!)
 \end{prob}
 \begin{sol}
-\textbf{Summary.} We analyzed Massachusetts traffic crashes from 2021 to 2025 (626,467 data records) from MassDOT police reports to identify conditions that make a crash severe. Our primary goal was to predict each crash's injury level, Minor, Moderate or Severe, from conditions known at the time of the crash, such as lighting, weather, road type, speed limit, time of day and the vehicles and people involved. The hard part is that only 2.2\% of crashes are Severe (fatal or serious injury), so we evaluated models by macro F1 and Severe recall instead of accuracy. In addition to prediction, we used FP-Growth to find readable rules of the form    ``[conditions] $\rightarrow$ Severe." To test how well each method generalizes across time, we trained on 2021-2023, validated on 2024 and tested on 2025.
+\textbf{Summary.} We analyzed Massachusetts traffic crashes from 2021 to 2025 (626,467 data records) from MassDOT police reports to identify conditions that make a crash severe. Our primary goal was to predict each crash's injury level, Minor, Moderate or Severe, from conditions known at the time of the crash, such as lighting, weather, road type, speed limit, time of day and the vehicles and people involved. The hard part is that only 2.2\% of crashes are Severe (fatal or serious injury), so we evaluated models by macro F1 and Severe recall instead of accuracy. In addition to prediction, we used FP-Growth to find readable rules of the form    ``[conditions] $\rightarrow$ Severe." We also used DBSCAN to cluster severe crashes by location and check whether some places are consistently more dangerous. To test how well each method generalizes across time, we trained on 2021-2023, validated on 2024 and tested on 2025.
 
-\textbf{Highlights.} TODO
+\textbf{Highlights.} Our main model, XGBoost, catches 6 in 10 severe crashes in 2025, a year it never saw in training, and its scores barely change between 2024 and 2025 (Severe recall 0.601 and 0.602), so what it learned carries over to a new year. It beats the logistic regression baseline on macro F1, Severe precision and Severe PR-AUC, though only modestly, which suggests the limit is what crash reports record rather than the model. The strongest signals are who and what was involved, such as motorcycles, pedestrians and speeding, while weather and lighting matter far less. Along the way we caught a data quality issue: Waltham reports severe injuries three times as often as any other large town, most likely a reporting practice rather than dangerous roads.
+% TODO (Nghi): add the FP-Growth highlight here
 \end{sol}
 
 \begin{prob}{Input Data}{}
@@ -237,9 +238,9 @@ Briefly explain the problem you solved, e.g., ``predict label...'' or ``find clu
 \begin{sol}
 \textbf{Logistic regression.} We predicted the severity of crash injuries from crash details, like speed limit, weather, and time of day. Injuries are split into three categories, Minor, Moderate, and Severe. The goal was to serve as a baseline to see how much a more complex model like XGBoost would improve.
 
-\textbf{XGBoost.} TODO
+\textbf{XGBoost.} We predicted the same three severity classes from the same 112 crash details as logistic regression. XGBoost can capture combinations of conditions, such as wet roads mattering more in the dark, so the goal was to see whether a more flexible model finds more severe crashes with fewer false alarms.
 
-\textbf{DBSCAN.} TODO
+\textbf{DBSCAN.} We clustered severe crashes by location to find hotspots, then labelled each hotspot as a red, yellow or green risk zone by how much more often its crashes turn severe than the statewide rate. The goal was to see whether some places are consistently more dangerous.
 
 \textbf{Association rules (FP-Growth).} For association rules, we were looking for rules of the form ``conditions $\rightarrow$ Severe''. The goal was to identify the combinations of crash conditions linked with more fatal or serious injuries. For example, the rule ``ROAD\_CLASS=Minor Arterial + TIME=Night 0-5 + WEEKEND $\rightarrow$ Severe'' holds for 5.6\% (its confidence) of the crashes it matches. This is about 2.4 times (its lift) the overall Severe rate. We mined rules twice with the following conditions:
   \begin{itemize}
@@ -255,9 +256,57 @@ For each problem solved, make a concise but strong case for your solution by rep
 \begin{sol}
 \textbf{Logistic regression.} Since there are so many Minor crashes, accuracy is misleading. Instead, we use macro F1, which treats all three categories equally. Compared to the model that always predicts a minor crash, accuracy decreased from 0.76 to 0.61, but macro F1 increased from 0.29 to 0.43. Severe crashes had a recall of 0.66 and precision of 0.11, and moderate crashes had a recall of 0.41, with precision 0.32.
 
-\textbf{XGBoost.} TODO
+\textbf{XGBoost.} We use the same measures as logistic regression, plus Severe PR-AUC, which compares models across every threshold rather than at one cutoff (random guessing scores 0.021, the share of severe crashes). Both models use balanced class weights, so a Severe crash counts about 15 times as much as a Minor one in training. Early stopping on the 2024 data chose 134 trees (depth 6, learning rate 0.1).
 
-\textbf{DBSCAN.} TODO
+The key tuning step was the Severe threshold: a crash is called Severe once its Severe score passes a cutoff. Picking the cutoff with the best macro F1 (0.65) caught only 29\% of severe crashes, so we chose the highest cutoff that keeps Severe recall at 60\% or more, which was 0.40 (Table~\ref{tab:threshold}).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccc}
+\toprule
+Threshold & Macro F1 & Severe recall & Severe precision \\
+\midrule
+0.30 & 0.422 & 0.714 & 0.094 \\
+\textbf{0.40} & \textbf{0.457} & \textbf{0.601} & \textbf{0.131} \\
+0.50 & 0.482 & 0.488 & 0.173 \\
+0.65 & 0.503 & 0.291 & 0.268 \\
+\bottomrule
+\end{tabular}
+\caption{XGBoost threshold tuning on the 2024 validation data (chosen row in bold)}
+\label{tab:threshold}
+\end{table}
+
+On the 2025 test data, with both models on the same features, XGBoost is better on every measure except Severe recall, but only modestly (Table~\ref{tab:test}). Figure~\ref{fig:pr} shows why: the logistic regression point sits just below XGBoost's precision-recall curve.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Model & Macro F1 & Severe recall & Severe precision & Severe PR-AUC \\
+\midrule
+Logistic regression & 0.435 & 0.658 & 0.106 & 0.196 \\
+XGBoost (threshold 0.40) & 0.459 & 0.602 & 0.133 & 0.219 \\
+\bottomrule
+\end{tabular}
+\caption{Results on the 2025 test data}
+\label{tab:test}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.55\textwidth]{pr_curve.png}
+\caption{Severe precision vs.\ recall for XGBoost on 2024 validation data. The red point is the chosen threshold (0.40), the gray point is logistic regression, and the dotted line is random guessing.}
+\label{fig:pr}
+\end{figure}
+
+\textbf{DBSCAN.} We used real distance on the Earth (haversine), a 200 m radius (about one intersection area) and at least 5 severe crashes per hotspot, with a k-distance plot guiding the radius. For each hotspot we counted every crash in its area and divided its severe share by the statewide rate of 2.22\%: red is 3 or more times that rate, yellow 1.5 to 3 times and green below 1.5. Excluding Waltham (see Evidence of Meaningfulness), DBSCAN found 67 hotspots: 26 red, 29 yellow and 12 green, in Worcester, Springfield, Lowell, Brockton, Lynn and Boston (Figure~\ref{fig:map}). The largest holds 11 severe crashes.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.8\textwidth]{hotspot_map.png}
+\caption{Severe-crash hotspots, 2021--2023, with Waltham excluded. Gray dots are all crashes and trace the road network.}
+\label{fig:map}
+\end{figure}
 
 \textbf{Association rules (FP-Growth).} We evaluated each rule by its support, confidence and lift, with lift as the main measure. Only about 2.3\% of crashes from 2021-2023 are severe, so a strong rule may have low confidence. Lift divides a rule's confidence by 2.3\%, so it shows how many times more likely a severe injury is when the conditions hold. To minimize coincidences from small groups, each rule had to cover at least 2\% of severe crashes (via ``min\_support'') and at least 200 crashes overall. 
     
@@ -274,9 +323,33 @@ Briefly explain how you checked that the results you obtained are good and meani
 \begin{sol}
 \textbf{Logistic regression.} We checked our model's performance on the validation set and grouped by its predictions. While predictions were not very precise, if the model predicted a severe crash, the injury was moderate or severe with a rate of 0.55. Crashes predicted as moderate were moderate or severe with a rate of 0.34. Even though it wasn't able to predict the severity very well, the model was still able to predict whether there was an injury or not relatively well. It also does well to differentiate severe and minor crashes, predicting severe crashes as minor only wrong 12\% of the time. Since the model was trained on crashes from 2021-2023 and validated on crashes in 2024, this shows that the patterns it learned carry over to a later year.
 
-\textbf{XGBoost.} TODO
+\textbf{XGBoost.} The model does not overfit: Severe recall is 0.601 on 2024 and 0.602 on 2025, and PR-AUC is 0.217 and 0.219, even though the 2025 data was never used for any choice. When it misses a severe crash, it usually predicts Moderate (691 crashes) rather than Minor (346), so only 13\% of severe crashes are called Minor. Grouping the 2024 severe crashes by conditions, it is weakest in bad weather: it catches 56\% in rain and 33\% in snow (only 33 crashes, so uncertain), against 61\% in clear weather. A serious crash in snow likely looks like the many minor slide-offs in the same conditions. Its most important features (Figure~\ref{fig:features}) are motorcycles, pedestrians or cyclists, animal collisions, reckless driving and speeding. These match the raw data, where 21.5\% of motorcycle crashes and 20.3\% of pedestrian crashes are severe but only 0.3\% of animal collisions are. Weather and lighting do not appear in the top 20.
 
-\textbf{DBSCAN.} TODO
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.6\textwidth]{feature_importance.png}
+\caption{The 20 features XGBoost relies on most, by share of total gain.}
+\label{fig:features}
+\end{figure}
+
+\textbf{DBSCAN.} The first run had one huge hotspot on Main Street in Waltham (134 severe crashes, 1.25 km across). We ruled out chaining (it sat inside one town) and placeholder coordinates (at most 6 crashes shared a point). Comparing towns with 2,000 or more crashes showed that Waltham's severe rate is 10.8\%, against 3.6\% for the next town (Brockton), most likely a reporting difference rather than dangerous roads, so we excluded it. Checking pairs, separate hotspots in the same city stayed separate (three in Worcester, 1.5 to 1.8 km apart), and the largest hotspots each span one or two intersections on a single street. However, the hotspots did not repeat on 2024--2025 crashes, which DBSCAN never saw (Table~\ref{tab:zones}).
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Zone & Hotspots & Severe rate, 2021--2023 & Severe rate, 2024--2025 \\
+\midrule
+Red & 26 & 9.0\% & 2.6\% \\
+Yellow & 29 & 4.7\% & 1.7\% \\
+Green & 12 & 2.7\% & 2.0\% \\
+\bottomrule
+\end{tabular}
+\caption{Severe rate inside each risk zone, before and after the clustering years}
+\label{tab:zones}
+\end{table}
+
+Red zones fell to about the statewide rate. With only about 5 severe crashes among 50 in a typical red hotspot, a few unlucky crashes can turn an area red, and that does not repeat. Three years of severe crashes are too few to pin down stable danger spots at this scale. We report this as a result rather than re-tuning DBSCAN until the later years agreed, since that would make the check meaningless.
 
 \textbf{Association rules (FP-Growth).} We followed the plan in our proposal and compared related rules to check that each added conditions adds information. Our strongest rules build up upon each other; such that, pedestrian involvement alone has a lift of 9.1, and adding \texttt{TIME=Evening 19-23} raises it to 12.6 and adding ``not at junction'' raises it to 15.0. Similarly, a motorcycle alone has a lift of 9.0, which doubles to 18.1 when the driver was also reckless. For conditions only, ``night (0-5)" by itself has a lift of 1.7, minor arterial roads at night raise it to 2.1, and adding the weekend raises it to 2.4. We also read through the top rules to check that they make sense and oftenly, they fall into a few themes, such as pedestrians after dark, motorcycles, and late weekend nights on arterial roads. These match well-known, intuitive risk factors for severe crashes. Finally, because the rules were mined only from 2021-2023 and its high lifts persist through 2024 and 2025, they reflect patterns that carry over the training years.
 \end{sol}
@@ -285,6 +358,8 @@ Briefly explain how you checked that the results you obtained are good and meani
 In one paragraph, state the main achievements of your project and propose 1 or 2 possible next steps for further improvements that could be explored in future work. This section makes the last impression on the reader. Think about what you would like that person to remember about your project.
 \end{prob}
 \begin{sol}
+Our XGBoost model catches 6 in 10 severe crashes in a year it never saw, keeps its scores from 2024 to 2025, and relies on sensible signals: vulnerable road users, motorcycles, reckless driving and speeding. Its small lead over logistic regression suggests the limit is what crash reports capture, such as impact speed or seatbelt use, rather than the choice of model. The hotspot analysis ended as an honest negative result: once Waltham's reporting quirk was removed, three years of severe crashes were too few and too scattered to find danger spots that repeat. Two next steps would push this further: making hotspots stable by clustering all crashes and shrinking each area's severe rate toward the statewide rate, so a few unlucky crashes cannot turn a place red; and adding the reporting police agency as a feature, so differences in how injuries are recorded are measured instead of hidden.
+% TODO (Nghi): add the main FP-Growth achievement to this paragraph
 \end{sol}
 
-\end{document}
+\end{document}
