@@ -14,6 +14,7 @@
 \usepackage{enumerate, enumitem}
 \usepackage{framed}
 \usepackage{graphicx}
+\usepackage{float}
 \usepackage{listings}
 \usepackage{booktabs}
 \usepackage{soul}
@@ -275,18 +276,18 @@ XGBoost (threshold 0.40) & 0.459 & 0.602 & 0.133 & 0.219 \\
 \label{tab:test}
 \end{table}
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.55\textwidth]{pr_curve.png}
+\includegraphics[width=0.45\textwidth]{pr_curve.png}
 \caption{Severe precision vs.\ recall for XGBoost on 2024 validation data. The red point is the chosen threshold (0.40), the gray point is logistic regression, and the dotted line is random guessing.}
 \label{fig:pr}
 \end{figure}
 
 \textbf{DBSCAN.} We used real distance on the Earth (haversine), a 200 m radius (about one intersection area) and at least 5 severe crashes per hotspot, with a k-distance plot guiding the radius. For each hotspot we counted every crash in its area and divided its severe share by the statewide rate of 2.22\% (without Waltham): red is 3 or more times that rate, yellow 1.5 to 3 times and green below 1.5. Excluding Waltham (see Evidence of Meaningfulness), DBSCAN found 67 hotspots: 26 red, 29 yellow and 12 green, across 23 towns including Worcester, Springfield, Lowell, Brockton, Lynn and Boston (Figure~\ref{fig:map}). The largest holds 19 severe crashes.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.75\textwidth]{hotspot_map.png}
+\includegraphics[width=0.6\textwidth]{hotspot_map.png}
 \caption{Severe-crash hotspots, 2021--2023, with Waltham excluded. Gray dots are all crashes and trace the road network.}
 \label{fig:map}
 \end{figure}
@@ -307,9 +308,9 @@ We reran the conditions-only mining with other values for our two chosen thresho
 
 \textbf{XGBoost.} The model does not overfit: Severe recall is 0.601 on 2024 and 0.602 on 2025, and PR-AUC is 0.217 and 0.219, even though the 2025 data was never used for any choice. When it misses a severe crash, it usually predicts Moderate (691 crashes) rather than Minor (346), so only 13\% of severe crashes are called Minor. Grouping the 2024 severe crashes by conditions, it is weakest in bad weather: it catches 56\% in rain and 33\% in snow (only 33 crashes, so uncertain), against 61\% in clear weather. A serious crash in snow likely looks like the many minor slide-offs in the same conditions. Its most important features (Figure~\ref{fig:features}) are motorcycles, pedestrians or cyclists, animal collisions, reckless driving and speeding. These match the raw data, where 21.5\% of motorcycle crashes and 20.3\% of pedestrian crashes are severe but only 0.3\% of animal collisions are. Weather and lighting do not appear in the top 20.
 
-\begin{figure}[ht]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.75\textwidth]{feature_importance.png}
+\includegraphics[width=0.60\textwidth]{feature_importance.png}
 \caption{The 20 features XGBoost relies on most, by share of total gain.}
 \label{fig:features}
 \end{figure}
